@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief Projet — Jeremy Robichon</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0c0c0e;
+    --surface: #131316;
+    --surface2: #1c1c21;
+    --border: #2a2a32;
+    --accent: #a78bfa;
+    --accent2: #ff6b35;
+    --text: #f0f0f2;
+    --muted: #6b6b78;
+    --muted2: #9999a8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(167,139,250,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 60% at 10% 80%, rgba(255,107,53,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 2px;
+    background: var(--accent);
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    z-index: 100;
+    box-shadow: 0 0 12px rgba(167,139,250,0.5);
+  }
+
+  /* HEADER */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+    background: linear-gradient(to bottom, rgba(12,12,14,0.95), transparent);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+
+  .step-counter {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* MAIN LAYOUT */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* STEPS */
+  .step {
+    display: none;
+    min-height: 100vh;
+    padding: 120px 40px 80px;
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+    animation: fadeUp 0.5s cubic-bezier(.4,0,.2,1) both;
+  }
+  .step.active { display: flex; flex-direction: column; justify-content: center; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* STEP LABEL */
+  .step-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  /* QUESTION */
+  .question {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 700;
+    line-height: 1.15;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+
+  .sub {
+    font-size: 15px;
+    color: var(--muted2);
+    line-height: 1.6;
+    margin-bottom: 36px;
+    font-style: italic;
+  }
+
+  /* INPUTS */
+  input[type="text"],
+  input[type="email"],
+  input[type="url"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-bottom: 12px;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(167,139,250,0.1);
+  }
+  input::placeholder, textarea::placeholder { color: var(--muted); }
+  textarea { resize: vertical; min-height: 120px; }
+  select { appearance: none; cursor: pointer; }
+  select option { background: #1c1c21; }
+
+  /* CHOICE CARDS */
+  .choices {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .choices.grid2 { grid-template-columns: 1fr 1fr; }
+
+  .choice {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+  }
+  .choice:hover {
+    border-color: rgba(167,139,250,0.4);
+    background: var(--surface2);
+  }
+  .choice.selected {
+    border-color: var(--accent);
+    background: rgba(167,139,250,0.07);
+  }
+  .choice .icon {
+    font-size: 20px;
+    width: 32px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .choice .label {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+  }
+  .choice .desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .choice.selected .label { color: var(--accent); }
+
+  /* BUDGET SLIDER */
+  .budget-display {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .budget-display span { font-size: 20px; color: var(--muted2); font-family: 'DM Sans', sans-serif; font-weight: 300; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 2px;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    margin-bottom: 8px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(167,139,250,0.4);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+  }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    margin-bottom: 24px;
+  }
+
+  /* TAGS */
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .tag {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted2);
+  }
+  .tag:hover { border-color: var(--accent); color: var(--text); }
+  .tag.selected { background: rgba(167,139,250,0.1); border-color: var(--accent); color: var(--accent); }
+
+  /* INFO BOX */
+  .info-box {
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    font-size: 13px;
+    color: var(--muted2);
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .info-box strong { color: #ff6b35; }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  .btn-next {
+    background: var(--accent);
+    color: #ffffff;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 100px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-next:hover { 
+    background: #c4b5fd;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(167,139,250,0.35);
+  }
+  .btn-next:active { transform: translateY(0); }
+
+  .btn-back {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px;
+    transition: color 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-back:hover { color: var(--text); }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  .hint kbd {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 11px;
+    font-family: inherit;
+    color: var(--muted2);
+  }
+
+  /* ERROR */
+  .error-msg {
+    font-size: 13px;
+    color: #ff6b35;
+    margin-top: -8px;
+    margin-bottom: 12px;
+    display: none;
+  }
+
+  /* WELCOME / SUCCESS */
+  .welcome-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(167,139,250,0.1);
+    border: 1px solid rgba(167,139,250,0.25);
+    border-radius: 100px;
+    padding: 8px 16px;
+    font-size: 13px;
+    color: var(--accent);
+    margin-bottom: 28px;
+  }
+
+  .divider {
+    width: 40px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    margin: 24px 0;
+  }
+
+  /* Success */
+  .success-icon {
+    width: 72px;
+    height: 72px;
+    background: rgba(167,139,250,0.1);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 32px;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    .step { padding: 100px 20px 60px; }
+    .choices.grid2 { grid-template-columns: 1fr; }
+    .budget-display { font-size: 32px; }
+  }
+
+  /* Two column inputs */
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 500px) { .input-row { grid-template-columns: 1fr; } }
+
+  .input-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+<header>
+  <div style="width:80px;"></div>
+  <div class="step-counter" id="stepCounter">Étape 1 / 7</div>
+  <div style="width:80px;"></div>
+</header>
+
+<div class="wrapper">
+
+  <!-- STEP 0 — Welcome -->
+  <div class="step active" id="step-0">
+    <div class="welcome-badge">✦ Brief projet asynchrone</div>
+    <div class="question">Avant de commencer,<br>parlons de toi.</div>
+    <div class="divider"></div>
+    <p style="font-size:16px; color:var(--muted2); line-height:1.7; margin-bottom:32px;">
+      Ce formulaire remplace un appel découverte. Il me permet de comprendre ton projet en profondeur avant de te revenir avec une proposition concrète.<br><br>
+      Compte <strong style="color:var(--text)">~5 minutes</strong> pour le remplir sérieusement.
+    </p>
+    <div class="input-label">Ton prénom & nom</div>
+    <input type="text" id="nom" placeholder="ex. Marie Dupont" />
+    <div class="input-label" style="margin-top:8px;">Ton email professionnel</div>
+    <input type="email" id="email" placeholder="marie@monbusiness.fr" />
+    <div class="error-msg" id="err-0">Merci de remplir ces deux champs.</div>
+    <div class="btn-row">
+      <button class="btn-next" onclick="nextStep(0)">Commencer →</button>
+      <span class="hint">ou appuie sur <kbd>Entrée</kbd></span>
+    </div>
+  </div>
+
+  <!-- STEP 1 — Type de projet -->
+  <div class="step" id="step-1">
+    <div class="step-label">01 — Type de mission</div>
+    <div class="question">Quel est le cœur<br>de ta demande ?</div>
+    <div class="sub">Plusieurs choix possibles si ton projet combine plusieurs besoins.</div>
+    <div class="choices" id="projectTypes">
+      <div class="choice" data-val="funnel" onclick="toggleChoice(this, 'projectTypes')">
+        <div class="icon">🔁</div>
+        <div>
+          <div class="label">Tunnel de vente (Systeme.io)</div>
+          <div class="desc">Page de capture, checkout, upsell, email séquences</div>
+        </div>
+      </div>
+      <div class="choice" data-val="pinterest" onclick="toggleChoice(this, 'projectTypes')">
+        <div class="icon">📌</div>
+        <div>
+          <div class="label">Stratégie & Publicité Pinterest Ads</div>
+          <div class="desc">Créa visuelle, ciblage, tracking, optimisation</div>
+        </div>
+      </div>
+      <div class="choice" data-val="automation" onclick="toggleChoice(this, 'projectTypes')">
+        <div class="icon">⚙️</div>
+        <div>
+          <div class="label">Automatisation & Workflows (n8n / Make)</div>
+          <div class="desc">Connexion d'outils, nettoyage data, process automatisé</div>
+        </div>
+      </div>
+      <div class="choice" data-val="ia_agent" onclick="toggleChoice(this, 'projectTypes')">
+        <div class="icon">🤖</div>
+        <div>
+          <div class="label">Agent IA personnalisé</div>
+          <div class="desc">SAV, reporting, alertes, processus piloté par IA</div>
+        </div>
+      </div>
+      <div class="choice" data-val="copywriting" onclick="toggleChoice(this, 'projectTypes')">
+        <div class="icon">✍️</div>
+        <div>
+          <div class="label">Copywriting & Email Marketing</div>
+          <div class="desc">Séquences de lancement, emails de vente, landing page</div>
+        </div>
+      </div>
+      <div class="choice" data-val="audit" onclick="toggleChoice(this, 'projectTypes')">
+        <div class="icon">🔍</div>
+        <div>
+          <div class="label">Audit & Conseil</div>
+          <div class="desc">Diagnostic funnel, analytics, stratégie tunnel/trafic</div>
+        </div>
+      </div>
+    </div>
+    <div class="error-msg" id="err-1">Sélectionne au moins une option.</div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(1)">← Retour</button>
+      <button class="btn-next" onclick="nextStep(1)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 — Situation actuelle -->
+  <div class="step" id="step-2">
+    <div class="step-label">02 — Contexte</div>
+    <div class="question">Décris-moi ta situation actuelle.</div>
+    <div class="sub">Où tu en es aujourd'hui, ce qui bloque, ce que tu as déjà essayé.</div>
+    <textarea id="situation" placeholder="Ex : J'ai un tunnel Systeme.io actif mais mon taux de conversion est à 0,8%. J'envoie du trafic Pinterest dessus depuis 2 mois mais les leads ne convertissent pas en acheteurs. J'ai déjà testé 3 visuels différents sans résultat..."></textarea>
+
+    <div class="input-label">Ton activité / secteur</div>
+    <input type="text" id="secteur" placeholder="ex. Coach business, e-commerce bijoux, formation en ligne..." />
+
+    <div class="error-msg" id="err-2">Merci de décrire ta situation (min. 30 caractères).</div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(2)">← Retour</button>
+      <button class="btn-next" onclick="nextStep(2)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 — Objectif -->
+  <div class="step" id="step-3">
+    <div class="step-label">03 — Objectif</div>
+    <div class="question">Quel est le résultat<br>concret que tu veux ?</div>
+    <div class="sub">Sois précis. Un objectif chiffré est 10x plus facile à atteindre qu'un vague "plus de ventes".</div>
+    <textarea id="objectif" placeholder="Ex : Atteindre 30 leads qualifiés / mois avec un CPL < 5€ sur Pinterest, et convertir 15% de ces leads via ma séquence email d'ici 90 jours."></textarea>
+
+    <div class="input-label" style="margin-top:4px;">Délai souhaité pour démarrer</div>
+    <div class="choices grid2" id="delaiGroup">
+      <div class="choice" data-val="asap" onclick="toggleChoice(this, 'delaiGroup', true)">
+        <div class="icon">⚡</div>
+        <div class="label">Dès que possible</div>
+      </div>
+      <div class="choice" data-val="2sem" onclick="toggleChoice(this, 'delaiGroup', true)">
+        <div class="icon">📅</div>
+        <div class="label">Dans 1-2 semaines</div>
+      </div>
+      <div class="choice" data-val="1mois" onclick="toggleChoice(this, 'delaiGroup', true)">
+        <div class="icon">🗓️</div>
+        <div class="label">Dans 1 mois</div>
+      </div>
+      <div class="choice" data-val="flexible" onclick="toggleChoice(this, 'delaiGroup', true)">
+        <div class="icon">🌊</div>
+        <div class="label">Je suis flexible</div>
+      </div>
+    </div>
+
+    <div class="error-msg" id="err-3">Décris ton objectif et sélectionne un délai.</div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(3)">← Retour</button>
+      <button class="btn-next" onclick="nextStep(3)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 — Budget -->
+  <div class="step" id="step-4">
+    <div class="step-label">04 — Budget</div>
+    <div class="question">Quelle enveloppe as-tu<br>pour ce projet ?</div>
+    <div class="sub">Je travaille avec des budgets sérieux pour des résultats sérieux. Cette info me permet de calibrer la proposition.</div>
+
+    <div class="budget-display" id="budgetDisplay">
+      500 <span>€</span>
+    </div>
+    <input type="range" id="budgetSlider" min="200" max="5000" step="100" value="500" oninput="updateBudget(this.value)" />
+    <div class="range-labels">
+      <span>200€</span>
+      <span>1 000€</span>
+      <span>2 500€</span>
+      <span>5 000€+</span>
+    </div>
+
+    <div class="info-box" id="budgetNote">
+      💡 Pour une prestation sérieuse, un budget minimum de <strong>500€</strong> est requis. En dessous, je ne peux pas garantir la qualité attendue.
+    </div>
+
+    <div class="error-msg" id="err-4"></div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(4)">← Retour</button>
+      <button class="btn-next" onclick="nextStep(4)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 — Outils & Accès -->
+  <div class="step" id="step-5">
+    <div class="step-label">05 — Stack technique</div>
+    <div class="question">Quels outils utilises-tu<br>déjà ?</div>
+    <div class="sub">Coche tout ce qui s'applique — ça m'évite de te poser la question plus tard.</div>
+    <div class="tags" id="toolTags">
+      <div class="tag" onclick="toggleTag(this)">Systeme.io</div>
+      <div class="tag" onclick="toggleTag(this)">ClickFunnels</div>
+      <div class="tag" onclick="toggleTag(this)">WordPress</div>
+      <div class="tag" onclick="toggleTag(this)">Shopify</div>
+      <div class="tag" onclick="toggleTag(this)">n8n</div>
+      <div class="tag" onclick="toggleTag(this)">Make / Integromat</div>
+      <div class="tag" onclick="toggleTag(this)">Zapier</div>
+      <div class="tag" onclick="toggleTag(this)">ActiveCampaign</div>
+      <div class="tag" onclick="toggleTag(this)">Mailchimp</div>
+      <div class="tag" onclick="toggleTag(this)">Brevo</div>
+      <div class="tag" onclick="toggleTag(this)">Google Analytics</div>
+      <div class="tag" onclick="toggleTag(this)">Pinterest Ads</div>
+      <div class="tag" onclick="toggleTag(this)">Meta Ads</div>
+      <div class="tag" onclick="toggleTag(this)">Google Ads</div>
+      <div class="tag" onclick="toggleTag(this)">Notion</div>
+      <div class="tag" onclick="toggleTag(this)">Airtable</div>
+      <div class="tag" onclick="toggleTag(this)">Google Sheets</div>
+    </div>
+
+    <div class="input-label" style="margin-top: 16px;">Un outil non listé ?</div>
+    <input type="text" id="autreOutil" placeholder="ex. HubSpot, Webflow, Kajabi..." />
+
+    <div class="btn-row" style="margin-top: 16px;">
+      <button class="btn-back" onclick="prevStep(5)">← Retour</button>
+      <button class="btn-next" onclick="nextStep(5)">Suivant →</button>
+    </div>
+  </div>
+
+  <!-- STEP 6 — Précisions & Lien -->
+  <div class="step" id="step-6">
+    <div class="step-label">06 — Derniers détails</div>
+    <div class="question">Pour finir,<br>quelques précisions.</div>
+
+    <div class="input-label">Lien vers ton site / funnel existant (si applicable)</div>
+    <input type="url" id="lienSite" placeholder="https://..." />
+
+    <div class="input-label" style="margin-top:8px;">Avez-vous déjà travaillé avec un freelance sur ce sujet ?</div>
+    <div class="choices grid2" id="expGroup" style="margin-bottom:16px;">
+      <div class="choice" data-val="oui" onclick="toggleChoice(this, 'expGroup', true)">
+        <div class="icon">✅</div>
+        <div class="label">Oui</div>
+      </div>
+      <div class="choice" data-val="non" onclick="toggleChoice(this, 'expGroup', true)">
+        <div class="icon">🆕</div>
+        <div class="label">Non, première fois</div>
+      </div>
+    </div>
+
+    <div class="input-label">Quelque chose d'important que je dois savoir ?</div>
+    <textarea id="extra" placeholder="Contraintes spécifiques, contexte particulier, deadline critique, ressources disponibles de ton côté..." style="min-height:90px;"></textarea>
+
+    <div class="btn-row" style="margin-top:8px;">
+      <button class="btn-back" onclick="prevStep(6)">← Retour</button>
+      <button class="btn-next" onclick="nextStep(6)">Étape suivante →</button>
+    </div>
+  </div>
+
+  <!-- STEP 7 — Validation Async -->
+  <div class="step" id="step-7">
+    <div class="step-label">07 — Mode de collaboration</div>
+    <div class="question">Une dernière chose<br>importante.</div>
+    <div class="sub">Lis attentivement avant d'envoyer ton brief.</div>
+
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; margin-bottom: 28px;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:20px;">
+        <div style="width:44px; height:44px; background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.3); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0;">⚡</div>
+        <div>
+          <div style="font-family:'Syne',sans-serif; font-size:17px; font-weight:700; color:var(--text);">100% Asynchrone</div>
+          <div style="font-size:13px; color:var(--muted); margin-top:2px;">Mon infrastructure de travail</div>
+        </div>
+      </div>
+      <p style="font-size:15px; color:var(--muted2); line-height:1.8; margin-bottom:20px;">
+        Pour garantir une exécution ultra-rapide et un tarif compétitif, je travaille <strong style="color:var(--text)">exclusivement via Notion</strong>. Chaque mission dispose d'un espace dédié où tout est tracé, documenté et livré.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--border); padding-top:20px;">
+        <div style="display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted2);">
+          <span style="color:var(--accent); font-size:16px;">✓</span> Zéro réunion vidéo — aucun appel prévu
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted2);">
+          <span style="color:var(--accent); font-size:16px;">✓</span> Communication écrite, traçable, consultable à tout moment
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted2);">
+          <span style="color:var(--accent); font-size:16px;">✓</span> Réponse sous 48h ouvrées, avancement visible en temps réel
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted2);">
+          <span style="color:var(--accent); font-size:16px;">✓</span> Livraison rapide grâce à un process rodé sans interruptions
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:15px; font-weight:500; color:var(--text); margin-bottom:14px;">
+      Ce mode de fonctionnement vous convient-il ?
+    </div>
+
+    <div class="choices" id="asyncGroup">
+      <div class="choice" data-val="oui" onclick="toggleChoice(this, 'asyncGroup', true)">
+        <div class="icon">✅</div>
+        <div>
+          <div class="label">Oui, je privilégie l'efficacité et la trace écrite.</div>
+          <div class="desc">Je comprends qu'il n'y aura pas de visio ni d'appel.</div>
+        </div>
+      </div>
+      <div class="choice" data-val="agent" onclick="toggleChoice(this, 'asyncGroup', true)">
+        <div class="icon">🤖</div>
+        <div>
+          <div class="label">Oui, mais je souhaite d'abord un call avec ton Agent IA.</div>
+          <div class="desc">Je travaille en async, mais je veux échanger avec l'agent avant de démarrer.</div>
+        </div>
+      </div>
+      <div class="choice" data-val="non" onclick="toggleChoice(this, 'asyncGroup', true)">
+        <div class="icon">❌</div>
+        <div>
+          <div class="label">Non, j'ai besoin de rendez-vous réguliers.</div>
+          <div class="desc">Je préfère un suivi avec des appels ou réunions vidéo.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-msg" id="err-7">Merci de sélectionner une option.</div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="prevStep(7)">← Retour</button>
+      <button class="btn-next" onclick="handleAsyncChoice()">Envoyer le brief ✦</button>
+    </div>
+  </div>
+
+  <!-- SUCCESS — AGENT IA -->
+  <div class="step" id="step-success-agent">
+    <div style="width:72px; height:72px; background:rgba(167,139,250,0.1); border:2px solid rgba(167,139,250,0.4); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:32px;">🤖</div>
+    <div class="step-label" style="color:#a78bfa;">Brief reçu + Call Agent IA</div>
+    <div class="question">Votre brief est reçu.<br>L'agent vous attend.</div>
+    <div class="divider"></div>
+    <p style="font-size:16px; color:var(--muted2); line-height:1.8; margin-bottom:28px;">
+      Votre brief a bien été transmis. En parallèle, vous pouvez dès maintenant <strong style="color:var(--text)">échanger avec mon Agent IA</strong> — il connaît mon offre, mes process et peut répondre à toutes vos questions avant le démarrage.<br><br>
+      <em>La collaboration restera 100% asynchrone via Notion.</em>
+    </p>
+    <!-- PHONE FORM -->
+    <div id="callWidget" style="margin-bottom:28px;">
+
+      <!-- Step 1: phone input -->
+      <div id="callStep1">
+        <div style="font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--text); margin-bottom:12px;">
+          📞 L'Agent IA vous appelle directement
+        </div>
+        <p style="font-size:14px; color:var(--muted2); margin-bottom:16px; line-height:1.6;">
+          Entrez votre numéro — l'Agent IA vous appelle dans les 30 secondes.
+        </p>
+        <div style="display:flex; gap:10px; align-items:stretch;">
+          <input type="tel" id="phoneInput" placeholder="+33 6 12 34 56 78" style="flex:1; margin-bottom:0; background:#1e1e26; border:2px solid rgba(167,139,250,0.6); border-radius:12px; font-size:17px; font-weight:500; color:var(--text); padding:16px 20px; letter-spacing:0.04em;" />
+          <button onclick="handleCallNow()" style="background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; padding:0 26px; border:none; border-radius:12px; cursor:pointer; white-space:nowrap; transition:all 0.2s; box-shadow:0 4px 18px rgba(139,92,246,0.4);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(139,92,246,0.55)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 18px rgba(139,92,246,0.4)'">
+            🤖 M'appeler maintenant
+          </button>
+        </div>
+        <div id="phoneError" style="font-size:12px; color:#ff6b35; margin-top:6px; display:none;">Merci d'entrer un numéro valide.</div>
+
+        <!-- Not available link -->
+        <button onclick="showCalendar()" style="background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.35); border-radius:100px; color:#c4b5fd; font-size:13px; font-weight:500; cursor:pointer; margin-top:14px; font-family:'DM Sans',sans-serif; padding:10px 18px; transition:all 0.2s; display:inline-block;" onmouseover="this.style.background='rgba(167,139,250,0.2)';this.style.borderColor='rgba(167,139,250,0.6)'" onmouseout="this.style.background='rgba(167,139,250,0.1)';this.style.borderColor='rgba(167,139,250,0.35)'">
+          📅 Je ne suis pas disponible maintenant → Planifier un rappel
+        </button>
+      </div>
+
+      <!-- Step 2: calendar (hidden by default) -->
+      <div id="callStep2" style="display:none;">
+        <div style="font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--text); margin-bottom:4px;">
+          📅 Planifier un rappel
+        </div>
+        <p style="font-size:13px; color:var(--muted2); margin-bottom:16px;">L'IA vous rappellera au créneau choisi.</p>
+
+        <div style="display:grid; grid-template-columns:1fr; gap:14px;">
+          <!-- Mini calendar -->
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+              <button onclick="prevMonth()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px;">‹</button>
+              <div id="calMonthLabel" style="font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--text);"></div>
+              <button onclick="nextMonth()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px;">›</button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center; margin-bottom:6px;">
+              <div style="font-size:10px;color:var(--muted);padding:2px;">L</div>
+              <div style="font-size:10px;color:var(--muted);padding:2px;">M</div>
+              <div style="font-size:10px;color:var(--muted);padding:2px;">M</div>
+              <div style="font-size:10px;color:var(--muted);padding:2px;">J</div>
+              <div style="font-size:10px;color:var(--muted);padding:2px;">V</div>
+              <div style="font-size:10px;color:var(--muted);padding:2px;color:#ff6b35;">S</div>
+              <div style="font-size:10px;color:var(--muted);padding:2px;color:#ff6b35;">D</div>
+            </div>
+            <div id="calGrid" style="display:grid; grid-template-columns:repeat(7,1fr); gap:2px; text-align:center;"></div>
+          </div>
+
+          <!-- Time slots -->
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px;">
+            <div style="font-size:12px; color:var(--muted); margin-bottom:10px; font-weight:500;">Créneaux disponibles</div>
+            <div id="timeSlots" style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px;">
+              <!-- filled by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Phone + confirm (for schedule) -->
+        <div style="margin-top:14px;">
+          <input type="tel" id="phoneInput2" placeholder="Votre numéro de téléphone" style="width:100%; margin-bottom:12px; background:#1e1e26; border:2px solid rgba(167,139,250,0.6); border-radius:12px; font-size:17px; font-weight:500; color:var(--text); padding:16px 20px; letter-spacing:0.04em;" />
+          <button id="confirmCallBtn" onclick="confirmScheduledCall()" style="width:100%; background:linear-gradient(135deg,#a78bfa,#7c3aed); color:#fff; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; padding:16px; border:none; border-radius:12px; cursor:pointer; transition:all 0.2s; box-shadow:0 4px 18px rgba(139,92,246,0.4);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 24px rgba(139,92,246,0.55)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 18px rgba(139,92,246,0.4)'">
+            Confirmer le rappel 🤖
+          </button>
+          <div id="scheduleError" style="font-size:12px; color:#ff6b35; margin-top:6px; display:none;"></div>
+        </div>
+
+        <button onclick="showPhoneStep()" style="background:rgba(167,139,250,0.1); border:1px solid rgba(167,139,250,0.35); border-radius:100px; color:#c4b5fd; font-size:13px; font-weight:500; cursor:pointer; margin-top:14px; font-family:'DM Sans',sans-serif; padding:10px 18px; transition:all 0.2s; display:inline-block;" onmouseover="this.style.background='rgba(167,139,250,0.2)';this.style.borderColor='rgba(167,139,250,0.6)'" onmouseout="this.style.background='rgba(167,139,250,0.1)';this.style.borderColor='rgba(167,139,250,0.35)'">
+          ← Je suis disponible maintenant
+        </button>
+      </div>
+
+      <!-- Step 3: confirmation -->
+      <div id="callStep3" style="display:none; background:rgba(167,139,250,0.08); border:1px solid rgba(167,139,250,0.3); border-radius:12px; padding:20px; text-align:center;">
+        <div style="font-size:28px; margin-bottom:10px;" id="callConfirmIcon">📞</div>
+        <div style="font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:#a78bfa; margin-bottom:6px;" id="callConfirmTitle">Appel en cours…</div>
+        <div style="font-size:13px; color:var(--muted2); line-height:1.6;" id="callConfirmMsg">L'Agent IA vous appelle dans quelques secondes. Restez disponible !</div>
+      </div>
+
+    </div>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; font-size:13px; color:var(--muted2); line-height:1.7;">
+      <strong style="color:#a78bfa;">Et ensuite ?</strong><br>
+      1. Échangez avec l'agent pour clarifier vos questions<br>
+      2. Je reviens vers vous sous 48h avec votre devis Malt<br>
+      3. Dès validation → votre espace Notion est partagé
+    </div>
+  </div>
+
+  <!-- SUCCESS — OUI -->
+  <div class="step" id="step-success-oui">
+    <div class="success-icon">✓</div>
+    <div class="step-label">Brief reçu</div>
+    <div class="question">Votre espace Notion<br>est en cours de création.</div>
+    <div class="divider"></div>
+    <p style="font-size:16px; color:var(--muted2); line-height:1.8; margin-bottom:28px;">
+      Vous recevrez le <strong style="color:var(--text)">lien de votre espace de suivi</strong> et votre <strong style="color:var(--text)">devis sur Malt</strong> d'ici quelques heures.<br><br>
+      <em>Pas de call. Pas de blabla. Juste une collaboration efficace.</em>
+    </p>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; font-size:14px; color:var(--muted2); line-height:1.7;" id="recapBox"></div>
+    <div style="margin-top:24px; background:rgba(167,139,250,0.06); border:1px solid rgba(167,139,250,0.2); border-radius:12px; padding:18px 20px;">
+      <div style="font-size:13px; color:var(--muted2); line-height:1.7;">
+        <strong style="color:var(--accent)">Et maintenant ?</strong><br>
+        1. Je reviens vers vous sous 48h ouvrées avec votre devis Malt<br>
+        2. Dès validation → votre espace Notion est partagé<br>
+        3. On démarre immédiatement, tout se passe dans Notion
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS — NON -->
+  <div class="step" id="step-success-non">
+    <div style="width:72px; height:72px; background:rgba(255,107,53,0.1); border:2px solid rgba(255,107,53,0.4); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:32px;">✕</div>
+    <div class="step-label" style="color: var(--accent2);">Pas de match</div>
+    <div class="question">Mon profil ne correspond<br>pas à votre besoin.</div>
+    <div class="divider"></div>
+    <p style="font-size:16px; color:var(--muted2); line-height:1.8; margin-bottom:28px;">
+      Mon infrastructure est entièrement optimisée pour le travail asynchrone — c'est ce qui me permet de garantir mes <strong style="color:var(--text)">délais serrés</strong> et mes <strong style="color:var(--text)">tarifs compétitifs</strong>.<br><br>
+      Si vous avez besoin d'un accompagnement avec des réunions régulières ou des appels de suivi, je ne suis malheureusement pas le bon profil pour vous.
+    </p>
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:20px 24px; font-size:15px; color:var(--muted2); line-height:1.7;">
+      Bonne continuation dans votre recherche — et si votre situation évolue vers un mode async, n'hésitez pas à revenir. 👋
+    </div>
+  </div>
+
+</div>
+
+<script>
+let currentStep = 0;
+const totalSteps = 8;
+
+function updateProgress(step) {
+  const pct = (step / (totalSteps - 1)) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  if (typeof step === 'number' && step < totalSteps - 1) {
+    document.getElementById('stepCounter').textContent = `Étape ${step + 1} / ${totalSteps - 1}`;
+  } else {
+    document.getElementById('stepCounter').textContent = '✦ Brief envoyé';
+  }
+}
+
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  let target;
+  if (n === 'success-oui') target = document.getElementById('step-success-oui');
+  else if (n === 'success-non') target = document.getElementById('step-success-non');
+  else target = document.getElementById('step-' + n);
+  if (target) {
+    target.classList.add('active');
+    target.style.animation = 'none';
+    requestAnimationFrame(() => { target.style.animation = ''; });
+  }
+}
+
+function toggleChoice(el, groupId, single = false) {
+  if (single) {
+    document.querySelectorAll(`#${groupId} .choice`).forEach(c => c.classList.remove('selected'));
+  }
+  el.classList.toggle('selected');
+}
+
+function toggleTag(el) {
+  el.classList.toggle('selected');
+}
+
+function updateBudget(val) {
+  val = parseInt(val);
+  let display = val >= 5000 ? '5 000+' : val.toLocaleString('fr-FR');
+  document.getElementById('budgetDisplay').innerHTML = `${display} <span>€</span>`;
+  const note = document.getElementById('budgetNote');
+  if (val < 500) {
+    note.innerHTML = '⚠️ Budget en dessous de mon minimum. Je travaille à partir de <strong>500€</strong> pour garantir un rendu professionnel.';
+    note.style.borderColor = 'rgba(255,107,53,0.5)';
+  } else if (val >= 2000) {
+    note.innerHTML = '✦ Super, avec cette enveloppe on peut construire quelque chose de solide et complet.';
+    note.style.borderColor = 'rgba(167,139,250,0.3)';
+    note.style.background = 'rgba(167,139,250,0.05)';
+    note.style.color = 'var(--muted2)';
+  } else {
+    note.innerHTML = '💡 Budget correct pour un projet ciblé et bien défini.';
+    note.style.borderColor = 'rgba(255,107,53,0.25)';
+    note.style.background = 'rgba(255,107,53,0.08)';
+  }
+}
+
+function nextStep(step) {
+  let valid = true;
+
+  if (step === 0) {
+    const nom = document.getElementById('nom').value.trim();
+    const email = document.getElementById('email').value.trim();
+    valid = nom.length > 1 && email.includes('@');
+    document.getElementById('err-0').style.display = valid ? 'none' : 'block';
+  }
+  else if (step === 1) {
+    const sel = document.querySelectorAll('#projectTypes .choice.selected');
+    valid = sel.length > 0;
+    document.getElementById('err-1').style.display = valid ? 'none' : 'block';
+  }
+  else if (step === 2) {
+    const sit = document.getElementById('situation').value.trim();
+    valid = sit.length >= 30;
+    document.getElementById('err-2').style.display = valid ? 'none' : 'block';
+  }
+  else if (step === 3) {
+    const obj = document.getElementById('objectif').value.trim();
+    const del = document.querySelectorAll('#delaiGroup .choice.selected');
+    valid = obj.length >= 10 && del.length > 0;
+    document.getElementById('err-3').style.display = valid ? 'none' : 'block';
+  }
+  else if (step === 4) {
+    const budget = parseInt(document.getElementById('budgetSlider').value);
+    valid = budget >= 200;
+    document.getElementById('err-4').style.display = valid ? 'none' : 'block';
+  }
+
+  else if (step === 6) {
+    // step 6 just goes to 7, no required fields
+    valid = true;
+  }
+
+  if (!valid) return;
+
+  currentStep = step + 1;
+  showStep(currentStep);
+  updateProgress(currentStep);
+  window.scrollTo(0, 0);
+}
+
+function handleAsyncChoice() {
+  const sel = document.querySelectorAll('#asyncGroup .choice.selected');
+  if (sel.length === 0) {
+    document.getElementById('err-7').style.display = 'block';
+    return;
+  }
+  document.getElementById('err-7').style.display = 'none';
+  const choice = sel[0].dataset.val;
+  if (choice === 'oui') {
+    submitForm();
+  } else if (choice === 'agent') {
+    submitForm('agent');
+  } else {
+    // Non — show rejection page, no email sent
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('stepCounter').textContent = '✦ Brief envoyé';
+    showStep('success-non');
+    window.scrollTo(0, 0);
+  }
+}
+
+function prevStep(step) {
+  currentStep = step - 1;
+  showStep(currentStep);
+  updateProgress(currentStep);
+  window.scrollTo(0, 0);
+}
+
+async function submitForm(mode = 'oui') {
+  // Collect all data
+  const nom        = document.getElementById('nom').value.trim();
+  const email      = document.getElementById('email').value.trim();
+  const situation  = document.getElementById('situation').value.trim();
+  const secteur    = document.getElementById('secteur').value.trim();
+  const objectif   = document.getElementById('objectif').value.trim();
+  const budget     = document.getElementById('budgetSlider').value;
+  const lienSite   = document.getElementById('lienSite').value.trim();
+  const extra      = document.getElementById('extra').value.trim();
+  const autreOutil = document.getElementById('autreOutil').value.trim();
+
+  const types  = [...document.querySelectorAll('#projectTypes .choice.selected')].map(c => c.querySelector('.label').textContent).join(', ');
+  const delai  = [...document.querySelectorAll('#delaiGroup .choice.selected')].map(c => c.querySelector('.label').textContent).join('');
+  const outils = [...document.querySelectorAll('#toolTags .tag.selected')].map(t => t.textContent).join(', ');
+  const exp    = [...document.querySelectorAll('#expGroup .choice.selected')].map(c => c.querySelector('.label').textContent).join('');
+
+  // Show loading on button
+  const btn = document.querySelector('#step-6 .btn-next');
+  btn.textContent = 'Envoi en cours...';
+  btn.disabled = true;
+
+  const payload = {
+    lead_name:    nom,
+    lead_email:   email,
+    lead_request: types,
+    lead_budget:  budget + '€',
+    lead_situation: situation,
+    lead_secteur:   secteur,
+    lead_objectif:  objectif,
+    lead_delai:     delai,
+    lead_outils:    outils + (autreOutil ? `, ${autreOutil}` : ''),
+    lead_exp:       exp,
+    lead_site:      lienSite || '',
+    lead_extra:     extra || '',
+    call_type:      mode === 'agent' ? 'immediat' : 'formulaire'
+  };
+
+  try {
+    const res = await fetch('https://jereem.app.n8n.cloud/webhook/nouveau-brief-jeremy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (res.ok) {
+      const successPage = mode === 'agent' ? 'success-agent' : 'success-oui';
+      currentStep = successPage;
+      showStep(successPage);
+      document.getElementById('progressBar').style.width = '100%';
+      document.getElementById('stepCounter').textContent = '✦ Brief envoyé';
+
+      document.getElementById('recapBox').innerHTML = `
+        <div style="margin-bottom:8px;"><strong style="color:var(--accent)">Contact</strong>&nbsp;&nbsp;${nom} — ${email}</div>
+        <div style="margin-bottom:8px;"><strong style="color:var(--accent)">Mission</strong>&nbsp;&nbsp;${types || '—'}</div>
+        <div style="margin-bottom:8px;"><strong style="color:var(--accent)">Budget</strong>&nbsp;&nbsp;${parseInt(budget).toLocaleString('fr-FR')} €</div>
+        <div><strong style="color:var(--accent)">Secteur</strong>&nbsp;&nbsp;${secteur || '—'}</div>
+      `;
+      window.scrollTo(0, 0);
+    } else {
+      throw new Error('Erreur serveur');
+    }
+  } catch (err) {
+    btn.textContent = 'Envoyer le brief ✦';
+    btn.disabled = false;
+    const errEl = document.createElement('p');
+    errEl.style.cssText = 'color:#ff6b35;font-size:13px;margin-top:12px;';
+    errEl.textContent = '❌ Erreur lors de l\'envoi. Vérifie ta connexion et réessaie.';
+    btn.parentElement.appendChild(errEl);
+    setTimeout(() => errEl.remove(), 5000);
+  }
+}
+
+/* ===== CALL WIDGET ===== */
+let selectedDate = null;
+let selectedTime = null;
+let calYear, calMonth;
+
+const SLOTS = ['09:00','09:30','10:00','10:30','11:00','14:00','14:30','15:00','15:30','16:00','17:00','17:30'];
+
+function initCalendar() {
+  const now = new Date();
+  calYear = now.getFullYear();
+  calMonth = now.getMonth();
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const monthNames = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  document.getElementById('calMonthLabel').textContent = monthNames[calMonth] + ' ' + calYear;
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+  const now = new Date();
+  const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  // Mon=0 offset
+  const offset = (firstDay === 0) ? 6 : firstDay - 1;
+  for (let i = 0; i < offset; i++) {
+    const blank = document.createElement('div'); grid.appendChild(blank);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(calYear, calMonth, d);
+    const isPast = date < new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+    const btn = document.createElement('button');
+    btn.textContent = d;
+    btn.style.cssText = `
+      background:none; border:1px solid transparent; border-radius:6px; padding:4px 2px;
+      font-size:12px; cursor:${isPast || isWeekend ? 'not-allowed' : 'pointer'};
+      color:${isPast || isWeekend ? 'var(--muted)' : 'var(--text)'};
+      opacity:${isPast || isWeekend ? '0.35' : '1'};
+      font-family:'DM Sans',sans-serif;
+      transition:all 0.15s;
+    `;
+    if (!isPast && !isWeekend) {
+      btn.onmouseover = () => { if (!btn.classList.contains('cal-selected')) btn.style.background = 'var(--surface2)'; };
+      btn.onmouseout = () => { if (!btn.classList.contains('cal-selected')) btn.style.background = 'none'; };
+      btn.onclick = () => selectDate(calYear, calMonth, d, btn);
+    }
+    btn.dataset.day = d;
+    grid.appendChild(btn);
+  }
+}
+
+function selectDate(y, m, d, btnEl) {
+  document.querySelectorAll('#calGrid button').forEach(b => {
+    b.classList.remove('cal-selected');
+    b.style.background = 'none';
+    b.style.borderColor = 'transparent';
+    b.style.color = 'var(--text)';
+  });
+  btnEl.classList.add('cal-selected');
+  btnEl.style.background = 'rgba(167,139,250,0.2)';
+  btnEl.style.borderColor = 'rgba(167,139,250,0.6)';
+  btnEl.style.color = '#a78bfa';
+  selectedDate = `${d.toString().padStart(2,'0')}/${(m+1).toString().padStart(2,'0')}/${y}`;
+  selectedTime = null;
+  renderSlots();
+}
+
+function renderSlots() {
+  const container = document.getElementById('timeSlots');
+  container.innerHTML = '';
+  SLOTS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.textContent = t;
+    btn.dataset.time = t;
+    btn.style.cssText = `
+      background:var(--surface2); border:1px solid var(--border); border-radius:8px;
+      padding:8px 12px; font-size:13px; color:var(--muted2); cursor:pointer;
+      text-align:left; font-family:'DM Sans',sans-serif; transition:all 0.15s;
+    `;
+    btn.onmouseover = () => { if (!btn.classList.contains('slot-sel')) { btn.style.borderColor='rgba(167,139,250,0.5)'; btn.style.color='var(--text)'; } };
+    btn.onmouseout = () => { if (!btn.classList.contains('slot-sel')) { btn.style.borderColor='var(--border)'; btn.style.color='var(--muted2)'; } };
+    btn.onclick = () => selectSlot(t, btn);
+    container.appendChild(btn);
+  });
+}
+
+function selectSlot(time, btnEl) {
+  document.querySelectorAll('#timeSlots button').forEach(b => {
+    b.classList.remove('slot-sel');
+    b.style.background = 'var(--surface2)';
+    b.style.borderColor = 'var(--border)';
+    b.style.color = 'var(--muted2)';
+  });
+  btnEl.classList.add('slot-sel');
+  btnEl.style.background = 'rgba(167,139,250,0.15)';
+  btnEl.style.borderColor = 'rgba(167,139,250,0.6)';
+  btnEl.style.color = '#a78bfa';
+  selectedTime = time;
+}
+
+function prevMonth() {
+  if (calMonth === 0) { calMonth = 11; calYear--; } else { calMonth--; }
+  renderCalendar();
+}
+function nextMonth() {
+  if (calMonth === 11) { calMonth = 0; calYear++; } else { calMonth++; }
+  renderCalendar();
+}
+
+function showCalendar() {
+  document.getElementById('callStep1').style.display = 'none';
+  document.getElementById('callStep2').style.display = 'block';
+  initCalendar();
+  renderSlots();
+}
+function showPhoneStep() {
+  document.getElementById('callStep2').style.display = 'none';
+  document.getElementById('callStep1').style.display = 'block';
+}
+
+function isValidPhone(p) {
+  return p.replace(/[\s\-\(\)\.]/g,'').match(/^\+?[0-9]{8,15}$/);
+}
+
+const N8N_WEBHOOK = 'https://jereem.app.n8n.cloud/webhook/nouveau-brief-jeremy';
+const VAPI_KEY   = 'd6eaa338-f949-4d1d-a6f2-7a5f8dcbe6bd';
+
+function getFormData() {
+  return {
+    lead_name:    document.getElementById('nom').value.trim(),
+    lead_email:   document.getElementById('email').value.trim(),
+    lead_request: [...document.querySelectorAll('#projectTypes .choice.selected')].map(c => c.querySelector('.label').textContent).join(', '),
+    lead_situation: document.getElementById('situation').value.trim(),
+    lead_objectif:  document.getElementById('objectif').value.trim(),
+    lead_delai:   [...document.querySelectorAll('#delaiGroup .choice.selected')].map(c => c.querySelector('.label').textContent).join(''),
+    lead_budget:  document.getElementById('budgetSlider').value + '€',
+    lead_outils:  [...document.querySelectorAll('#toolTags .tag.selected')].map(t => t.textContent).join(', '),
+  };
+}
+
+async function handleCallNow() {
+  const phone = document.getElementById('phoneInput').value.trim();
+  if (!isValidPhone(phone)) {
+    document.getElementById('phoneError').style.display = 'block'; return;
+  }
+  document.getElementById('phoneError').style.display = 'none';
+  document.getElementById('callStep1').style.display = 'none';
+  document.getElementById('callStep3').style.display = 'block';
+  document.getElementById('callConfirmIcon').textContent = '📞';
+  document.getElementById('callConfirmTitle').textContent = 'Appel en cours…';
+  document.getElementById('callConfirmMsg').textContent = `L'Agent IA appelle le ${phone} dans quelques secondes. Restez disponible !`;
+
+  const payload = {
+    ...getFormData(),
+    lead_phone: phone,
+    call_type: 'immediat',
+    vapi_key: VAPI_KEY
+  };
+
+  try {
+    await fetch(N8N_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch(e) {
+    console.error('Webhook error:', e);
+  }
+}
+
+async function confirmScheduledCall() {
+  const phone = document.getElementById('phoneInput2').value.trim();
+  const errEl = document.getElementById('scheduleError');
+  if (!isValidPhone(phone)) { errEl.textContent = 'Merci d\'entrer un numéro valide.'; errEl.style.display = 'block'; return; }
+  if (!selectedDate) { errEl.textContent = 'Merci de sélectionner une date.'; errEl.style.display = 'block'; return; }
+  if (!selectedTime) { errEl.textContent = 'Merci de sélectionner un créneau horaire.'; errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+  document.getElementById('callStep2').style.display = 'none';
+  document.getElementById('callStep3').style.display = 'block';
+  document.getElementById('callConfirmIcon').textContent = '✅';
+  document.getElementById('callConfirmTitle').textContent = 'Rappel confirmé !';
+  document.getElementById('callConfirmMsg').textContent = `L'Agent IA vous rappellera le ${selectedDate} à ${selectedTime} au ${phone}.`;
+
+  const payload = {
+    ...getFormData(),
+    lead_phone: phone,
+    call_type: 'planifie',
+    rappel_date: selectedDate,
+    rappel_heure: selectedTime,
+    vapi_key: VAPI_KEY
+  };
+
+  try {
+    await fetch(N8N_WEBHOOK, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch(e) {
+    console.error('Webhook error:', e);
+  }
+}
+
+/* ===== END CALL WIDGET ===== */
+
+// Enter key support
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+    const stepEl = document.querySelector('.step.active');
+    if (stepEl && stepEl.id.startsWith('step-')) {
+      const n = parseInt(stepEl.id.replace('step-', ''));
+      if (!isNaN(n) && n < 7) nextStep(n);
+    }
+  }
+});
+
+updateProgress(0);
+</script>
+</body>
+</html>
